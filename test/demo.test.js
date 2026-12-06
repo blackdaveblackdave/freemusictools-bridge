@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { load } from "../src/bridge.js";
 import { renderCatalog } from "../demo/render.js";
-import { createDemoServer, examplePath } from "../demo/server.js";
+import { examplePath } from "../demo/store.js";
 
 const societies = ["BMI", "ASCAP", "SESAC", "GMR", "SOCAN", "PRS", "SAYCO"];
 
@@ -71,31 +71,4 @@ test("an album lists each of its songs", () => {
   assert.match(html, /<h4>North Platform<\/h4>/);
   assert.match(html, /<h4>Second Platform<\/h4>/);
   assert.match(html, /ISRC USXXX2600002/);
-});
-
-test("the demo server serves the example and nothing else", async () => {
-  const server = createDemoServer();
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  try {
-    const { port } = server.address();
-    const response = await fetch(`http://127.0.0.1:${port}/`);
-    assert.equal(response.status, 200);
-    assert.match(response.headers.get("content-type") ?? "", /text\/html/);
-    const html = await response.text();
-    assert.match(html, /<h1>North Platform<\/h1>/);
-    assert.match(html, /data-pro="blank">Blank/);
-    assert.match(html, /data-org="mlc" data-status="unknown"/);
-    assert.match(html, /SoundExchange/);
-    assert.match(html, /Not said/);
-    for (const society of societies) {
-      assert.equal(html.includes(society), false, society);
-    }
-
-    const missing = await fetch(`http://127.0.0.1:${port}/examples/north-platform.freemusictools.json`);
-    assert.equal(missing.status, 404);
-  } finally {
-    await new Promise((resolve, reject) => {
-      server.close((error) => (error ? reject(error) : resolve()));
-    });
-  }
 });

@@ -1,51 +1,32 @@
 /**
- * Serves one local page for the fictional example file.
- * Binds to loopback. There is no upload and no other file is read.
+ * Starts the two local apps on one shared freemusictools file.
+ * The file is a fresh copy of the fictional example. Nothing is uploaded.
  */
 
-import { createServer } from "node:http";
-import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { load } from "../src/bridge.js";
-import { renderCatalog } from "./render.js";
+import { createArtistServer } from "./artist-app.js";
+import { createRegistrationServer } from "./registration.js";
+import { examplePath, seedSharedFile, sharedPath } from "./store.js";
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)));
-export const examplePath = join(root, "examples", "north-platform.freemusictools.json");
-
-const headers = {
-  "content-type": "text/html; charset=utf-8",
-  "cache-control": "no-store",
-  "x-content-type-options": "nosniff",
-  "referrer-policy": "no-referrer",
-  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
-};
-
-export function createDemoServer() {
-  return createServer((req, res) => {
-    const path = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
-    if (req.method !== "GET" || path !== "/") {
-      res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-      res.end("Not found");
-      return;
-    }
-    try {
-      const loaded = load(examplePath);
-      res.writeHead(200, headers);
-      res.end(renderCatalog(loaded));
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : "Could not load the example file.");
-      res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
-      res.end("Could not load the example file.");
-    }
-  });
-}
+export { examplePath, sharedPath, seedSharedFile };
+export { createRegistrationServer } from "./registration.js";
+export { createArtistServer } from "./artist-app.js";
 
 const entry = process.argv[1] ? fileURLToPath(import.meta.url) === process.argv[1] : false;
 if (entry) {
-  const port = Number(process.env.PORT) || 4173;
-  const server = createDemoServer();
-  server.listen(port, "127.0.0.1", () => {
-    console.log(`freemusictools demo at http://127.0.0.1:${port}`);
-    console.log("File: examples/north-platform.freemusictools.json");
+  const registrationPort = Number(process.env.REG_PORT) || 4173;
+  const artistPort = Number(process.env.ARTIST_PORT) || 4174;
+  seedSharedFile(sharedPath, examplePath);
+  const registrationUrl = `http://127.0.0.1:${registrationPort}`;
+  const artistUrl = `http://127.0.0.1:${artistPort}`;
+  const registration = createRegistrationServer(sharedPath, { peerUrl: artistUrl });
+  const artist = createArtistServer(sharedPath, { peerUrl: registrationUrl });
+  registration.listen(registrationPort, "127.0.0.1", () => {
+    console.log(`Song registration  ${registrationUrl}`);
+  });
+  artist.listen(artistPort, "127.0.0.1", () => {
+    console.log(`Artist page        ${artistUrl}`);
+    console.log("Shared file        demo/data/north-platform.freemusictools.json");
+    console.log("Copied from        examples/north-platform.freemusictools.json");
   });
 }

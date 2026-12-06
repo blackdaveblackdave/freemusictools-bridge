@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/blackdaveblackdave/freemusictools-bridge/raw/main/schema/freemusictools.schema.json",
+  "title": "freemusictools 0.1 (draft)",
+  "description": "DRAFT. One private file a person carries between Free Music Tools, Music Biz Wiki, RegKeeper, and artist.json. Not locked. Readers keep keys they do not know. This schema does not express the import rules (empty does not delete, status does not move backward). Those are in the repo README.",
+  "type": "object",
+  "required": ["spec", "file_id", "revision", "updated"],
+  "properties": {
+    "spec": { "const": "freemusictools/0.1" },
+    "file_id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Minted once. A different id is a different catalog."
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Plus one on every successful save of the whole file."
+    },
+    "updated": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this revision was written."
+    },
+    "profile": { "$ref": "#/$defs/profile" },
+    "artist": { "$ref": "#/$defs/artist" },
+    "people": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/person" }
+    },
+    "works": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/work" }
+    },
+    "releases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/release" }
+    },
+    "recordings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/recording" }
+    },
+    "registrations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/registration" }
+    },
+    "guides": {
+      "type": "array",
+      "description": "Music Biz Wiki notes to open. The essay is not copied in.",
+      "items": { "$ref": "#/$defs/guide" }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "uuid": { "type": "string", "format": "uuid" },
+    "share": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Percent of one pie of 100. Null means not said."
+    },
+    "profile": {
+      "type": "object",
+      "description": "Private artist-and-rights profile. Same kind the release-ops kit writes. Catalog rows are not repeated inside it.",
+      "required": ["kind", "schema_version"],
+      "properties": {
+        "kind": { "const": "artist-and-rights-profile" },
+        "schema_version": { "const": 1 },
+        "updated": { "type": "string" },
+        "visibility": { "type": "string" },
+        "you": { "type": "object", "additionalProperties": true },
+        "songwriter": { "type": "object", "additionalProperties": true },
+        "publisher": { "type": "object", "additionalProperties": true },
+        "master": { "type": "object", "additionalProperties": true },
+        "royalties": { "type": "object", "additionalProperties": true },
+        "public": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "artist": {
+      "type": "object",
+      "description": "Public artist.json 0.1 fields except releases, which are projected from releases and recordings.",
+      "required": ["spec", "identity"],
+      "properties": {
+        "spec": { "const": "artist.json/0.1" },
+        "updated": { "type": "string" },
+        "lang": { "type": "string" },
+        "identity": {
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "aliases": { "type": "array", "items": { "type": "string" } },
+            "type": { "enum": ["solo", "group", "collective", "producer", "dj"] },
+            "location": { "type": "object", "additionalProperties": true },
+            "active_since": { "type": "integer" }
+          },
+          "additionalProperties": true
+        },
+        "ids": { "type": "object", "additionalProperties": true },
+        "bio": { "type": "object", "additionalProperties": true },
+        "genres": { "type": "array", "items": { "type": "string" } },
+        "images": { "type": "object", "additionalProperties": true },
+        "links": { "type": "array", "items": { "type": "object", "additionalProperties": true } },
+        "contact": { "type": "object", "additionalProperties": true },
+        "terms": { "type": "object", "additionalProperties": true },
+        "now": { "type": "object", "additionalProperties": true }
+      },
+      "additionalProperties": true
+    },
+    "person": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "credit_name": { "type": "string" },
+        "legal_name": { "type": "string" },
+        "ipi": {
+          "type": "string",
+          "pattern": "^[0-9]{9,11}$",
+          "description": "Digits only. Joins this person across files."
+        },
+        "society": { "type": "string" },
+        "pro": { "enum": ["ASCAP", "BMI", "SESAC", "GMR", "NONE", ""] },
+        "role": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "party": {
+      "type": "object",
+      "required": ["person_id"],
+      "properties": {
+        "person_id": { "$ref": "#/$defs/uuid" },
+        "share": { "$ref": "#/$defs/share" },
+        "role": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "work": {
+      "type": "object",
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "title": { "type": "string", "minLength": 1 },
+        "alt_titles": { "type": "array", "items": { "type": "string" } },
+        "iswc": {
+          "type": "string",
+          "description": "Stored as printed. Matching ignores punctuation."
+        },
+        "parties": { "type": "array", "items": { "$ref": "#/$defs/party" } },
+        "needs_review": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "release": {
+      "type": "object",
+      "required": ["id", "title", "type"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "title": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["single", "ep", "album", "mixtape", "compilation", "live", "mix"] },
+        "date": { "type": "string" },
+        "upc": {
+          "type": "string",
+          "pattern": "^[0-9]{12,14}$",
+          "description": "Digits only. Public artist.json emits 12 or 13 only."
+        },
+        "label": { "type": "string" },
+        "artist": { "type": "string" },
+        "p_line": { "type": "string" },
+        "c_line": { "type": "string" },
+        "checklist": {
+          "type": "object",
+          "description": "Release tasks from Black Dave's RegKeeper. Not registrations.",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "recording": {
+      "type": "object",
+      "required": ["id", "title", "work_id", "release_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "title": { "type": "string", "minLength": 1 },
+        "isrc": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$",
+          "description": "Hyphens stripped. One ISRC is one recording."
+        },
+        "work_id": { "$ref": "#/$defs/uuid" },
+        "release_id": { "$ref": "#/$defs/uuid" },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "explicit": { "type": "boolean" },
+        "featuring": { "type": "array", "items": { "type": "string" } },
+        "producers": { "type": "array", "items": { "type": "string" } },
+        "artist_names": { "type": "string" },
+        "spotify_track_id": { "type": "string" },
+        "master_owners": { "type": "array", "items": { "$ref": "#/$defs/party" } },
+        "owned": { "enum": ["yes", "no", "na", ""] },
+        "needs_review": { "type": "boolean" },
+        "is_sample": {
+          "const": false,
+          "description": "Sample rows are not carried. Importers skip is_sample true."
+        }
+      },
+      "additionalProperties": true
+    },
+    "registration": {
+      "type": "object",
+      "required": ["id", "subject", "subject_id", "org", "status"],
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "subject": { "enum": ["work", "recording"] },
+        "subject_id": { "$ref": "#/$defs/uuid" },
+        "org": { "enum": ["pro", "mlc", "sx", "local", "dist", "splits"] },
+        "status": { "enum": ["unknown", "missing", "submitted", "registered", "na"] },
+        "date": { "type": "string" },
+        "evidence": { "type": "string" },
+        "reason": { "type": "string" },
+        "updated": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": true
+    },
+    "guide": {
+      "type": "object",
+      "required": ["slug"],
+      "properties": {
+        "slug": {
+          "enum": [
+            "before-the-deal",
+            "registrations",
+            "groups",
+            "your-team",
+            "touring",
+            "publishing",
+            "record-deals",
+            "merchandising",
+            "film-music",
+            "classical",
+            "the-books"
+          ]
+        },
+        "locale": { "enum": ["en", "es"] },
+        "reason": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  }
+}

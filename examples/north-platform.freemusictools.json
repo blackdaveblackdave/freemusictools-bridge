@@ -1,0 +1,159 @@
+{
+  "spec": "freemusictools/0.1",
+  "file_id": "8f1c0a2e-7b4d-4e1a-9c3d-2a6b5e0f1d44",
+  "revision": 3,
+  "updated": "2026-12-05T20:15:00-05:00",
+  "profile": {
+    "kind": "artist-and-rights-profile",
+    "schema_version": 1,
+    "updated": "2026-12-05",
+    "visibility": "PRIVATE: never publish this file. The public file is artist.json, generated from it.",
+    "you": {
+      "artist_name": "North Platform",
+      "legal_name": "Example Writer",
+      "spotify_artist_url": "https://open.spotify.com/artist/exampleNorthPlatform0001",
+      "email": "north@example.com",
+      "based_in": "United States"
+    },
+    "songwriter": {
+      "writer_ipi": "00000000000",
+      "writer_pro": "BMI",
+      "writer_society": "BMI",
+      "writer_share_default": 100
+    },
+    "publisher": {
+      "publisher_name": "self-published",
+      "publisher_owned_by_writer": "yes"
+    },
+    "master": {
+      "label_name": "North Platform",
+      "master_owner": "Example Writer"
+    },
+    "royalties": {
+      "soundexchange_artist": "yes",
+      "soundexchange_rights_owner": "yes"
+    },
+    "public": {
+      "act_type": "solo",
+      "based_in_country": "US",
+      "lang": "en",
+      "genres": "electronic",
+      "bio_short": "A fictional act used to show the shared file. Not a real artist.",
+      "terms_sync": "ask",
+      "publish_writer_ipi": ""
+    }
+  },
+  "artist": {
+    "spec": "artist.json/0.1",
+    "updated": "2026-12-05",
+    "lang": "en",
+    "identity": {
+      "name": "North Platform",
+      "type": "solo",
+      "location": { "country": "US" }
+    },
+    "ids": {
+      "spotify": "exampleNorthPlatform0001"
+    },
+    "bio": {
+      "short": "A fictional act used to show the shared file. Not a real artist."
+    },
+    "genres": ["electronic"],
+    "terms": { "sync": "ask" }
+  },
+  "people": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "credit_name": "North Platform",
+      "legal_name": "Example Writer",
+      "ipi": "00000000000",
+      "society": "BMI",
+      "pro": "BMI",
+      "role": "composer_lyricist"
+    }
+  ],
+  "works": [
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "title": "North Platform",
+      "parties": [
+        {
+          "person_id": "11111111-1111-4111-8111-111111111111",
+          "share": null,
+          "role": "composer_lyricist"
+        }
+      ],
+      "needs_review": false
+    }
+  ],
+  "releases": [
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "title": "North Platform",
+      "type": "single",
+      "date": "2026-04-01",
+      "upc": "036000291452",
+      "label": "North Platform",
+      "artist": "North Platform",
+      "p_line": "2026 Example Writer",
+      "c_line": "2026 Example Writer"
+    }
+  ],
+  "recordings": [
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "title": "North Platform",
+      "isrc": "USXXX2600001",
+      "work_id": "22222222-2222-4222-8222-222222222222",
+      "release_id": "33333333-3333-4333-8333-333333333333",
+      "duration_ms": 214000,
+      "explicit": false,
+      "featuring": [],
+      "producers": ["North Platform"],
+      "artist_names": "North Platform",
+      "master_owners": [
+        {
+          "person_id": "11111111-1111-4111-8111-111111111111",
+          "share": 100
+        }
+      ],
+      "owned": "yes",
+      "needs_review": false,
+      "is_sample": false
+    }
+  ],
+  "registrations": [
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "subject": "work",
+      "subject_id": "22222222-2222-4222-8222-222222222222",
+      "org": "pro",
+      "status": "missing",
+      "reason": "Added with the release. Not filed yet.",
+      "updated": "2026-12-05T20:15:00-05:00"
+    },
+    {
+      "id": "66666666-6666-4666-8666-666666666666",
+      "subject": "work",
+      "subject_id": "22222222-2222-4222-8222-222222222222",
+      "org": "mlc",
+      "status": "unknown",
+      "updated": "2026-12-05T20:15:00-05:00"
+    },
+    {
+      "id": "77777777-7777-4777-8777-777777777777",
+      "subject": "recording",
+      "subject_id": "44444444-4444-4444-8444-444444444444",
+      "org": "sx",
+      "status": "missing",
+      "updated": "2026-12-05T20:15:00-05:00"
+    }
+  ],
+  "guides": [
+    {
+      "slug": "registrations",
+      "locale": "en",
+      "reason": "The performing-rights filing on this work is still missing."
+    }
+  ]
+}

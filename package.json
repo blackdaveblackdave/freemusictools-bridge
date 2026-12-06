@@ -8,7 +8,8 @@
     ".": "./src/bridge.js"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "demo": "node demo/server.js"
   },
   "engines": {
     "node": ">=20"

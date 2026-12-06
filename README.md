@@ -44,7 +44,10 @@ Open collection of the site's modules: [colomborkrdz/free-music-tools-open](http
 ```bash
 npm install
 npm test
+npm run demo
 ```
+
+`npm run demo` copies [examples/north-platform.freemusictools.json](examples/north-platform.freemusictools.json) to one local file and opens two apps on it. Song registration is http://127.0.0.1:4173. The artist page is http://127.0.0.1:4174. Both call `load()`, `apply()`, and `save()` on that file. Registration can edit a release and add an ISRC. The artist page shows the public artist and the releases, and adding an album or an ISRC there writes the same file. A blank field does not clear a value. PRO stays blank unless the file names one. Nothing is uploaded.
 
 - `load(path)` reads the file and reports schema errors. Keys the schema does not know stay on the object.
 - `apply(base, patch)` folds a partial source in. A missing field and a blank string leave the current value in place, so an artist.json document that has no IPI does not erase one. `null` clears. `registered` and `submitted` are not replaced by `unknown` or `missing` unless you pass `{ confirmStatus: true }`.
@@ -54,4 +57,4 @@ npm test
 
 ## Not in this repo
 
-No sync, no accounts, no server, and no changes to the four apps. `0.1` is not locked. Joining two catalogs on ISRC is specified and not implemented here.
+No sync, no accounts, and no changes to the four apps. The demo listens on loopback. Its working copy stays on this machine. `0.1` is not locked. Joining two catalogs on ISRC is specified and not implemented here.

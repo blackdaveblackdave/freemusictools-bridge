@@ -47,7 +47,8 @@ test("a blank or missing field does not wipe an IPI, and null does", () => {
     people: [{ id: base.people[0].id, credit_name: "North Platform" }],
   });
   assert.equal(missing.people[0].ipi, "00000000000");
-  assert.equal(missing.profile.songwriter.writer_pro, "BMI");
+  assert.equal(missing.people[0].pro, "");
+  assert.equal(missing.profile.songwriter.writer_pro, "");
 
   const cleared = apply(base, {
     people: [{ id: base.people[0].id, ipi: null }],
@@ -127,7 +128,7 @@ test("the public projection drops private fields and keeps the release", () => {
   ]);
 
   const keys = keysOf(artist);
-  for (const banned of ["ipi", "writer_ipi", "legal_name", "id_number", "share", "phone", "mailing_address", "birth_date", "evidence", "registrations", "profile"]) {
+  for (const banned of ["ipi", "writer_ipi", "publisher_ipi", "sx_payee_id", "legal_name", "id_number", "share", "phone", "mailing_address", "birth_date", "evidence", "registrations", "profile"]) {
     assert.equal(keys.has(banned), false, banned);
   }
   const dumped = JSON.stringify(artist);
@@ -135,6 +136,9 @@ test("the public projection drops private fields and keeps the release", () => {
   assert.equal(dumped.includes("1000000000"), false);
   assert.equal(dumped.includes("north@example.com"), false);
   assert.equal(dumped.includes("Example Writer"), true);
+  for (const society of ["BMI", "ASCAP", "SESAC", "GMR"]) {
+    assert.equal(dumped.includes(society), false, society);
+  }
   assert.equal(flags.length, 0);
 
   doc.profile.public.publish_writer_ipi = "yes";
@@ -164,6 +168,63 @@ test("a 14-digit UPC stays out of the public file and shares over 100 are not re
   assert.deepEqual(doc.works[0].parties.map((party) => party.share), before);
 });
 
+test("RegKeeper filing fields validate, and a blank import does not clear them", () => {
+  const doc = example();
+  assert.deepEqual(validate(doc), []);
+  assert.equal(doc.profile.you.legal_name, "Example Writer");
+  assert.equal(doc.profile.songwriter.writer_role, "Composer/Author");
+  assert.equal(doc.profile.publisher.publisher_ipi, "00000000001");
+  assert.equal(doc.profile.royalties.sx_claim_basis, "Copyright Owner");
+  assert.equal(doc.profile.royalties.sx_payee_id, "SX-EXAMPLE-0001");
+  assert.equal(doc.profile.master.master_owner, "Example Writer");
+  assert.equal(doc.works[0].publisher, "self-published");
+  assert.equal(doc.recordings[0].isrc, "USXXX2600001");
+  assert.equal(doc.registrations.find((row) => row.org === "sx").status, "missing");
+  assert.equal(doc.registrations.find((row) => row.org === "pro").status, "missing");
+  assert.equal(doc.people[0].pro, "");
+  assert.equal(doc.people[0].society, "");
+  assert.equal(doc.profile.songwriter.writer_pro, "");
+  assert.equal(doc.profile.songwriter.writer_society, "");
+
+  const named = apply(doc, {
+    people: [{ id: doc.people[0].id, pro: "SAYCO", society: "SAYCO" }],
+    profile: { songwriter: { writer_pro: "SAYCO", writer_society: "SAYCO" } },
+  });
+  assert.equal(named.people[0].pro, "SAYCO");
+  const keptSociety = apply(named, {
+    people: [{ id: doc.people[0].id, pro: "" }],
+  });
+  assert.equal(keptSociety.people[0].pro, "SAYCO");
+  assert.equal(keptSociety.people[0].society, "SAYCO");
+
+  doc.registrations[0].date = "2026-04-02";
+  doc.registrations[0].evidence = "https://example.com/filing";
+  const kept = apply(doc, {
+    works: [{ id: doc.works[0].id, publisher: "  " }],
+    profile: {
+      publisher: { publisher_ipi: "" },
+      royalties: { sx_payee_id: "" },
+    },
+    registrations: [
+      { id: "55555555-5555-4555-8555-555555555555", date: "", evidence: "" },
+    ],
+  });
+  assert.equal(kept.works[0].publisher, "self-published");
+  assert.equal(kept.works[0].title, "North Platform");
+  assert.equal(kept.profile.publisher.publisher_ipi, "00000000001");
+  assert.equal(kept.profile.publisher.publisher_name, "self-published");
+  assert.equal(kept.profile.royalties.sx_payee_id, "SX-EXAMPLE-0001");
+  assert.equal(kept.profile.royalties.sx_claim_basis, "Copyright Owner");
+  assert.equal(kept.registrations[0].date, "2026-04-02");
+  assert.equal(kept.registrations[0].evidence, "https://example.com/filing");
+  assert.equal(kept.registrations[0].status, "missing");
+
+  const bad = example();
+  bad.profile.royalties.sx_claim_basis = "Licensee";
+  const errors = validate(bad);
+  assert.equal(errors.some((error) => error.includes("sx_claim_basis")), true);
+});
+
 test("a registration status does not move backward unless confirmed", () => {
   const base = {
     registrations: [
@@ -174,6 +235,12 @@ test("a registration status does not move backward unless confirmed", () => {
     registrations: [{ id: base.registrations[0].id, status: "unknown" }],
   });
   assert.equal(held.registrations[0].status, "registered");
+
+  const submitted = apply(
+    { registrations: [{ id: base.registrations[0].id, org: "mlc", status: "submitted" }] },
+    { registrations: [{ id: base.registrations[0].id, status: "missing" }] },
+  );
+  assert.equal(submitted.registrations[0].status, "submitted");
 
   const confirmed = apply(
     base,

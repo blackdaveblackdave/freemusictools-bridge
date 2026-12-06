@@ -73,7 +73,7 @@
           "properties": {
             "legal_name": {
               "type": "string",
-              "description": "Name BMI, The MLC, and SoundExchange match. Not the stage name."
+              "description": "Name the artist's performing-rights organization, The MLC, and SoundExchange match. Not the stage name."
             },
             "artist_name": { "type": "string" }
           },
@@ -88,9 +88,14 @@
             },
             "writer_pro": {
               "type": "string",
-              "description": "US PRO: ASCAP, BMI, SESAC, GMR, or NONE. Any other society is writer_society."
+              "default": "",
+              "description": "Empty until the artist sets it. No performing-rights organization is filled in."
             },
-            "writer_society": { "type": "string" },
+            "writer_society": {
+              "type": "string",
+              "default": "",
+              "description": "Empty until the artist sets it. No society is filled in."
+            },
             "writer_role": {
               "type": "string",
               "description": "RegKeeper stores Composer/Author. The MLC role code is derived when filing, not stored."
@@ -200,8 +205,16 @@
           "pattern": "^[0-9]{9,11}$",
           "description": "Digits only. Joins this person across files."
         },
-        "society": { "type": "string" },
-        "pro": { "enum": ["ASCAP", "BMI", "SESAC", "GMR", "NONE", ""] },
+        "society": {
+          "type": "string",
+          "default": "",
+          "description": "Empty until the artist sets it. No society is filled in."
+        },
+        "pro": {
+          "type": "string",
+          "default": "",
+          "description": "Empty until the artist sets it. Not BMI, ASCAP, SESAC, or any other society. A registration org of pro means this value, whichever performing-rights organization they use."
+        },
         "role": { "type": "string" }
       },
       "additionalProperties": true
@@ -229,7 +242,7 @@
         },
         "publisher": {
           "type": "string",
-          "description": "Publisher name on the BMI, MLC, SoundExchange, and MRI filing for this work. Falls back to profile.publisher.publisher_name."
+          "description": "Publisher name on the performing-rights, MLC, SoundExchange, and MRI filing for this work. Falls back to profile.publisher.publisher_name."
         },
         "parties": { "type": "array", "items": { "$ref": "#/$defs/party" } },
         "needs_review": { "type": "boolean" }
@@ -298,7 +311,7 @@
         "subject": { "enum": ["work", "recording"] },
         "subject_id": { "$ref": "#/$defs/uuid" },
         "org": {
-          "description": "pro is the performing-rights filing. RegKeeper's BMI row maps here; the society is people[].pro. mlc is The MLC and stays on the work. sx is SoundExchange and stays on the recording. splits records that a split is signed, not the PDF or the signer token.",
+          "description": "pro is the artist's performing-rights organization, whichever one they name on people[].pro. That field stays empty until they set it. This org is not BMI, ASCAP, SESAC, or any other named society. mlc is The MLC and stays on the work. sx is SoundExchange and stays on the recording. splits records that a split is signed, not the PDF or the signer token.",
           "enum": ["pro", "mlc", "sx", "local", "dist", "splits"]
         },
         "status": { "enum": ["unknown", "missing", "submitted", "registered", "na"] },

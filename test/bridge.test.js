@@ -47,7 +47,8 @@ test("a blank or missing field does not wipe an IPI, and null does", () => {
     people: [{ id: base.people[0].id, credit_name: "North Platform" }],
   });
   assert.equal(missing.people[0].ipi, "00000000000");
-  assert.equal(missing.profile.songwriter.writer_pro, "BMI");
+  assert.equal(missing.people[0].pro, "");
+  assert.equal(missing.profile.songwriter.writer_pro, "");
 
   const cleared = apply(base, {
     people: [{ id: base.people[0].id, ipi: null }],
@@ -135,6 +136,9 @@ test("the public projection drops private fields and keeps the release", () => {
   assert.equal(dumped.includes("1000000000"), false);
   assert.equal(dumped.includes("north@example.com"), false);
   assert.equal(dumped.includes("Example Writer"), true);
+  for (const society of ["BMI", "ASCAP", "SESAC", "GMR"]) {
+    assert.equal(dumped.includes(society), false, society);
+  }
   assert.equal(flags.length, 0);
 
   doc.profile.public.publish_writer_ipi = "yes";
@@ -176,6 +180,22 @@ test("RegKeeper filing fields validate, and a blank import does not clear them",
   assert.equal(doc.works[0].publisher, "self-published");
   assert.equal(doc.recordings[0].isrc, "USXXX2600001");
   assert.equal(doc.registrations.find((row) => row.org === "sx").status, "missing");
+  assert.equal(doc.registrations.find((row) => row.org === "pro").status, "missing");
+  assert.equal(doc.people[0].pro, "");
+  assert.equal(doc.people[0].society, "");
+  assert.equal(doc.profile.songwriter.writer_pro, "");
+  assert.equal(doc.profile.songwriter.writer_society, "");
+
+  const named = apply(doc, {
+    people: [{ id: doc.people[0].id, pro: "SAYCO", society: "SAYCO" }],
+    profile: { songwriter: { writer_pro: "SAYCO", writer_society: "SAYCO" } },
+  });
+  assert.equal(named.people[0].pro, "SAYCO");
+  const keptSociety = apply(named, {
+    people: [{ id: doc.people[0].id, pro: "" }],
+  });
+  assert.equal(keptSociety.people[0].pro, "SAYCO");
+  assert.equal(keptSociety.people[0].society, "SAYCO");
 
   doc.registrations[0].date = "2026-04-02";
   doc.registrations[0].evidence = "https://example.com/filing";

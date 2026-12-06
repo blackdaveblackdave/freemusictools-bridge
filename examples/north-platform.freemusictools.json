@@ -17,8 +17,8 @@
     },
     "songwriter": {
       "writer_ipi": "00000000000",
-      "writer_pro": "BMI",
-      "writer_society": "BMI",
+      "writer_pro": "",
+      "writer_society": "",
       "writer_role": "Composer/Author",
       "writer_share_default": 100
     },
@@ -73,8 +73,8 @@
       "credit_name": "North Platform",
       "legal_name": "Example Writer",
       "ipi": "00000000000",
-      "society": "BMI",
-      "pro": "BMI",
+      "society": "",
+      "pro": "",
       "role": "composer_lyricist"
     }
   ],

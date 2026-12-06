@@ -44,7 +44,10 @@ Open collection of the site's modules: [colomborkrdz/free-music-tools-open](http
 ```bash
 npm install
 npm test
+npm run demo
 ```
+
+`npm run demo` serves a local page at http://127.0.0.1:4173 for [examples/north-platform.freemusictools.json](examples/north-platform.freemusictools.json). The page is built with `load()` from this library. It shows the artist, each release and its songs, the people and shares, and registration status for their PRO, The MLC, and SoundExchange. The PRO field in that file is blank, and the page leaves it blank. The server binds to loopback and does not upload the file.
 
 - `load(path)` reads the file and reports schema errors. Keys the schema does not know stay on the object.
 - `apply(base, patch)` folds a partial source in. A missing field and a blank string leave the current value in place, so an artist.json document that has no IPI does not erase one. `null` clears. `registered` and `submitted` are not replaced by `unknown` or `missing` unless you pass `{ confirmStatus: true }`.
@@ -54,4 +57,4 @@ npm test
 
 ## Not in this repo
 
-No sync, no accounts, no server, and no changes to the four apps. `0.1` is not locked. Joining two catalogs on ISRC is specified and not implemented here.
+No sync, no accounts, and no changes to the four apps. The demo listens on loopback and does not keep a catalog. `0.1` is not locked. Joining two catalogs on ISRC is specified and not implemented here.

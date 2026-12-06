@@ -19,10 +19,12 @@
       "writer_ipi": "00000000000",
       "writer_pro": "BMI",
       "writer_society": "BMI",
+      "writer_role": "Composer/Author",
       "writer_share_default": 100
     },
     "publisher": {
       "publisher_name": "self-published",
+      "publisher_ipi": "00000000001",
       "publisher_owned_by_writer": "yes"
     },
     "master": {
@@ -31,7 +33,11 @@
     },
     "royalties": {
       "soundexchange_artist": "yes",
-      "soundexchange_rights_owner": "yes"
+      "soundexchange_rights_owner": "yes",
+      "sx_payee_id": "SX-EXAMPLE-0001",
+      "sx_claim_basis": "Copyright Owner",
+      "sx_master_share_default": 100,
+      "sx_release_country": "USA"
     },
     "public": {
       "act_type": "solo",
@@ -76,6 +82,7 @@
     {
       "id": "22222222-2222-4222-8222-222222222222",
       "title": "North Platform",
+      "publisher": "self-published",
       "parties": [
         {
           "person_id": "11111111-1111-4111-8111-111111111111",
